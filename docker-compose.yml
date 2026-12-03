@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: test_post
+      MYSQL_ROOT_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data_fresh:/var/lib/mysql
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  laravel:
+    build:
+      context: ./laravel
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:pC1FoMUju2kQlykyRF3EtH3rqfswjVuJbNy/aRuYUjk=
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: test_post
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    volumes:
+      - laravel_storage:/var/www/html/storage/app/public
+
+  nextjs:
+    build:
+      context: ./nextjs
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api
+    restart: unless-stopped
+    depends_on:
+      - laravel
+    ports:
+      - "3000:3000"
+
+volumes:
+  db_data_fresh:
+  laravel_storage:
