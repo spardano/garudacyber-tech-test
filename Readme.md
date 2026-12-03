@@ -1,4 +1,4 @@
-# Technical Test — PT Garuda Cyber Indonesia - Sakti Pardano
+# Technical Test - PT Garuda Cyber Indonesia - Sakti Pardano
 
 Hallo tim Reviewer,
 
